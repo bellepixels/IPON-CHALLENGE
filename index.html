@@ -70,7 +70,7 @@ footer{padding:30px 7%;text-align:center;background:white;color:var(--muted);fon
 .dashboard-progress{max-width:1100px;margin:auto;height:16px}
 .dashboard-note{max-width:1100px;margin:14px auto 0;color:var(--muted);font-size:14px}
 .calendar-section{background:var(--mint-light)}
-.calendar-toolbar{max-width:1100px;margin:0 auto 24px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.calendar-toolbar{max-width:1100px;margin:0 auto 24px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 .calendar-toolbar strong{color:var(--brown-dark);font-size:20px}
 .calendar-toolbar p{color:var(--muted);font-size:13px;margin-top:5px}
 .calendar-grid{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -102,6 +102,10 @@ footer{padding:30px 7%;text-align:center;background:white;color:var(--muted);fon
 .sync-btn.alt{background:var(--mint-dark)}
 #syncStatus{font-size:13px;font-weight:600;color:var(--mint-dark);margin-top:12px}
 .code-box{background:var(--mint-light);padding:15px;border-radius:12px;font-size:20px;font-weight:800;letter-spacing:2px;text-align:center;overflow-wrap:anywhere}
+.edit-names-card{max-width:1100px;margin:0 auto 24px;background:white;border:1px solid var(--border);padding:25px;border-radius:22px}
+.edit-names-card h3{color:var(--brown-dark);margin-bottom:20px}
+.edit-names-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.edit-names-message{text-align:center;margin-top:15px;color:var(--mint-dark);font-size:13px}
 @media(max-width:950px){
 .dashboard-grid{grid-template-columns:repeat(2,1fr)}
 .calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -119,6 +123,8 @@ section{padding:50px 5%}
 .challenge-card{padding:25px 20px}
 .section-title h2{font-size:28px}
 .sync-card{padding:20px}
+.edit-names-card{padding:20px}
+.edit-names-grid{grid-template-columns:1fr;gap:0}
 }
 @media(max-width:600px){
 .dashboard-section{padding:45px 5%}
@@ -231,7 +237,34 @@ section{padding:50px 5%}
 
 <section id="calendarSection" class="calendar-section" hidden>
 <div class="section-title"><h2>Your Savings Calendar</h2><p>Check a deposit when you have saved it. Uncheck it to reverse the entry.</p></div>
-<div class="calendar-toolbar"><div><strong id="calendarTitle">My Ipon Challenge</strong><p id="calendarSubtitle">Your savings plan</p></div><button class="secondary-btn" onclick="resetChallenge()">Reset Challenge</button></div>
+
+<div class="calendar-toolbar">
+<div>
+<strong id="calendarTitle">My Ipon Challenge</strong>
+<p id="calendarSubtitle">Your savings plan</p>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="secondary-btn" id="editNamesButton" onclick="openEditNames()" hidden>✏️ Edit Partner Names</button>
+<button class="secondary-btn" onclick="resetChallenge()">Reset Challenge</button>
+</div>
+</div>
+
+<div id="editNamesPanel" class="edit-names-card" hidden>
+<h3>💑 Edit Partner Names</h3>
+<div class="edit-names-grid">
+<div class="form-group">
+<label>Partner 1 Name</label>
+<input type="text" id="editPartner1Name" placeholder="Enter Partner 1 name" maxlength="40">
+</div>
+<div class="form-group">
+<label>Partner 2 Name</label>
+<input type="text" id="editPartner2Name" placeholder="Enter Partner 2 name" maxlength="40">
+</div>
+</div>
+<button class="primary-btn full-btn" id="saveNamesButton" onclick="savePartnerNames()">Save Updated Names 💚</button>
+<p class="edit-names-message" id="editNamesMessage"></p>
+</div>
+
 <div id="calendar" class="calendar-grid"></div>
 </section>
 
@@ -331,10 +364,21 @@ coupleCode=null;
 }
 saveChallenge();
 showCalendar();
-renderCalendar();updateDashboard();
+renderCalendar();
+updateDashboard();
+
+document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
+document.getElementById("editNamesPanel").hidden=true;
+document.getElementById("calendarTitle").textContent=`${activeChallenge.year} ${activeChallenge.type} Ipon Challenge`;
+document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`:`${activeChallenge.schedule} hulog · ${activeChallenge.method}`;
+
 document.getElementById("message").textContent="Your savings calendar is ready! 💚";
-if(coupleCode){document.getElementById("myCoupleCode").hidden=false;document.getElementById("myCodeText").textContent=coupleCode}
-else{document.getElementById("myCoupleCode").hidden=true}
+if(coupleCode){
+document.getElementById("myCoupleCode").hidden=false;
+document.getElementById("myCodeText").textContent=coupleCode;
+}else{
+document.getElementById("myCoupleCode").hidden=true;
+}
 syncNow();
 document.getElementById("calendarSection").scrollIntoView({behavior:"smooth"});
 startPolling();
@@ -379,6 +423,7 @@ daysGrid.appendChild(cell);
 calendar.appendChild(monthCard);
 }
 }
+
 function updateDashboard(){
 if(!activeChallenge)return;
 const target=activeChallenge.deposits.reduce((sum,item)=>sum+Number(item.amount||0),0);
@@ -401,13 +446,76 @@ document.getElementById("partner1Saved").textContent=money(saved1);
 document.getElementById("partner2Saved").textContent=money(saved2);
 }
 }
+
 function saveChallenge(){if(activeChallenge)localStorage.setItem(STORAGE_KEY,JSON.stringify(activeChallenge))}
+
 function resetChallenge(){
 if(!activeChallenge)return;
 if(!confirm("Uncheck all saved deposits for this challenge?"))return;
 activeChallenge.deposits.forEach(item=>item.done=false);
 saveChallenge();renderCalendar();updateDashboard();syncNow();
 }
+
+/* EDIT PARTNER NAMES */
+function openEditNames(){
+if(!activeChallenge||activeChallenge.type!=="Couple"){
+alert("Edit Partner Names is only available for Couple Challenge.");
+return;
+}
+document.getElementById("editPartner1Name").value=activeChallenge.partner1Name||"";
+document.getElementById("editPartner2Name").value=activeChallenge.partner2Name||"";
+document.getElementById("editNamesMessage").textContent="";
+document.getElementById("editNamesPanel").hidden=false;
+document.getElementById("editNamesPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+async function savePartnerNames(){
+if(!activeChallenge||activeChallenge.type!=="Couple"){
+alert("No Couple Challenge found.");
+return;
+}
+const name1=document.getElementById("editPartner1Name").value.trim();
+const name2=document.getElementById("editPartner2Name").value.trim();
+const message=document.getElementById("editNamesMessage");
+const saveButton=document.getElementById("saveNamesButton");
+
+if(!name1||!name2){
+message.textContent="Please enter both partner names.";
+return;
+}
+
+if(name1.length>40||name2.length>40){
+message.textContent="Names must be 40 characters or less.";
+return;
+}
+
+activeChallenge.partner1Name=name1;
+activeChallenge.partner2Name=name2;
+
+saveChallenge();
+renderCalendar();
+updateDashboard();
+
+document.getElementById("calendarTitle").textContent=`${activeChallenge.year} Shared Couple Ipon Challenge`;
+document.getElementById("calendarSubtitle").textContent=`${name1} & ${name2} · Shared online savings calendar`;
+
+saveButton.disabled=true;
+saveButton.textContent="Saving Names...";
+
+message.textContent="Saving updated names to shared challenge... 💚";
+
+await syncNow();
+
+saveButton.disabled=false;
+saveButton.textContent="Save Updated Names 💚";
+
+if(document.getElementById("syncStatus").textContent.includes("synced online")){
+message.textContent="Partner names updated and synced online! 💚";
+}else{
+message.textContent="Names updated on this device. Online sync status: "+document.getElementById("syncStatus").textContent;
+}
+}
+
 async function syncNow(){
 if(!activeChallenge){setStatus("Create or join a challenge first.");return}
 if(activeChallenge.type!=="Couple"){setStatus("Solo challenge is saved on this device only.");return}
@@ -426,10 +534,15 @@ const result=await response.json();
 if(result.success){
 lastRemoteData=JSON.stringify(result.challenge||activeChallenge);
 setStatus("Challenge synced online 💚");
-}else{setStatus(result.message||"Unable to sync.")}
-}catch(error){setStatus("Sync error. Check Apps Script deployment and internet connection.")}
+}else{
+setStatus(result.message||"Unable to sync.");
+}
+}catch(error){
+setStatus("Sync error. Check Apps Script deployment and internet connection.");
+}
 finally{isSyncing=false}
 }
+
 async function joinChallenge(){
 const code=document.getElementById("coupleCodeInput").value.trim();
 if(!/^\d{6}$/.test(code)){setStatus("Enter the 6-digit Couple Code.");return}
@@ -444,17 +557,25 @@ activeChallenge.coupleCode=code;
 isJoinedChallenge=true;
 saveChallenge();
 showCalendar();
-renderCalendar();updateDashboard();
+renderCalendar();
+updateDashboard();
+
+document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
+document.getElementById("editNamesPanel").hidden=true;
+
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} Shared Couple Ipon Challenge`;
-document.getElementById("calendarSubtitle").textContent="Shared online savings calendar";
+document.getElementById("calendarSubtitle").textContent=`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared online savings calendar`;
 document.getElementById("myCoupleCode").hidden=false;
 document.getElementById("myCodeText").textContent=code;
 lastRemoteData=JSON.stringify(activeChallenge);
 setStatus("Joined shared challenge successfully 💚");
 document.getElementById("calendarSection").scrollIntoView({behavior:"smooth"});
 startPolling();
-}catch(error){setStatus("Unable to join. Check Apps Script URL and deployment.")}
+}catch(error){
+setStatus("Unable to join. Check Apps Script URL and deployment.");
 }
+}
+
 async function pollRemote(){
 if(!activeChallenge||activeChallenge.type!=="Couple"||!coupleCode||isSyncing)return;
 try{
@@ -470,6 +591,11 @@ activeChallenge.coupleCode=coupleCode;
 saveChallenge();
 renderCalendar();
 updateDashboard();
+
+document.getElementById("calendarTitle").textContent=`${activeChallenge.year} Shared Couple Ipon Challenge`;
+document.getElementById("calendarSubtitle").textContent=`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared online savings calendar`;
+
+document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
 lastRemoteData=JSON.stringify(activeChallenge);
 setStatus("Shared challenge updated 💚");
 }
@@ -477,15 +603,19 @@ setStatus("Shared challenge updated 💚");
 setStatus("Offline. Will retry shared sync.");
 }
 }
+
 function startPolling(){
 if(pollTimer)clearInterval(pollTimer);
 pollTimer=setInterval(pollRemote,5000);
 }
+
 function setStatus(message){document.getElementById("syncStatus").textContent=message}
+
 function copyCode(){
 if(!coupleCode)return;
 navigator.clipboard.writeText(coupleCode).then(()=>setStatus("Couple Code copied!")).catch(()=>setStatus("Please copy the code manually."));
 }
+
 function loadChallenge(){
 try{
 const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return;
@@ -502,13 +632,27 @@ method.value=activeChallenge.method||"Fixed";
 challengeYear.value=activeChallenge.year;
 calculate();
 showCalendar();
+
+document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
+document.getElementById("editNamesPanel").hidden=true;
+
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} ${activeChallenge.type} Ipon Challenge`;
-document.getElementById("calendarSubtitle").textContent=`${activeChallenge.schedule} hulog · ${activeChallenge.method==="Random"?"365 Challenge":"Fixed Hulog"} · January–December ${activeChallenge.year}`;
+document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`:`${activeChallenge.schedule} hulog · ${activeChallenge.method==="Random"?"365 Challenge":"Fixed Hulog"} · January–December ${activeChallenge.year}`;
+
 renderCalendar();updateDashboard();
-if(coupleCode){document.getElementById("myCoupleCode").hidden=false;document.getElementById("myCodeText").textContent=coupleCode;startPolling()}
-}catch(error){console.error("Unable to load saved challenge:",error)}
+
+if(coupleCode){
+document.getElementById("myCoupleCode").hidden=false;
+document.getElementById("myCodeText").textContent=coupleCode;
+startPolling();
 }
-calculate();loadChallenge();
+}catch(error){
+console.error("Unable to load saved challenge:",error);
+}
+}
+
+calculate();
+loadChallenge();
 </script>
 </body>
 </html>
