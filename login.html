@@ -37,7 +37,7 @@ body{
 .container{
   width:100%;
   max-width:430px;
-  background:var(--white);
+  background:white;
   border-radius:25px;
   padding:35px;
   box-shadow:0 12px 35px rgba(92,64,51,.12);
@@ -92,7 +92,7 @@ body{
 }
 
 .tabs button.active{
-  background:var(--white);
+  background:white;
   color:var(--brown-dark);
   box-shadow:0 2px 8px rgba(0,0,0,.06);
 }
@@ -184,6 +184,12 @@ body{
   transform:translateY(-1px);
 }
 
+.main-btn:disabled{
+  opacity:.65;
+  cursor:wait;
+  transform:none;
+}
+
 .switch-text{
   text-align:center;
   margin-top:22px;
@@ -206,6 +212,7 @@ body{
   margin-bottom:18px;
   font-size:13px;
   text-align:center;
+  overflow-wrap:anywhere;
 }
 
 .message.error{
@@ -220,15 +227,15 @@ body{
   color:var(--brown-dark);
 }
 
+.hidden{
+  display:none;
+}
+
 .footer{
   text-align:center;
   margin-top:25px;
   color:#A0A69C;
   font-size:11px;
-}
-
-.hidden{
-  display:none;
 }
 
 @media(max-width:480px){
@@ -253,13 +260,13 @@ body{
   </div>
 
   <div class="tabs">
-    <button id="loginTab" class="active" onclick="showLogin()">LOGIN</button>
-    <button id="signupTab" onclick="showSignup()">SIGN UP</button>
+    <button type="button" id="loginTab" class="active" onclick="showLogin()">LOGIN</button>
+    <button type="button" id="signupTab" onclick="showSignup()">SIGN UP</button>
   </div>
 
   <div id="message" class="message"></div>
 
-  <!-- LOGIN FORM -->
+  <!-- LOGIN -->
 
   <form id="loginForm" class="form" onsubmit="login(event)">
 
@@ -284,7 +291,7 @@ body{
       Remember Me
     </label>
 
-    <button type="submit" class="main-btn">LOGIN</button>
+    <button type="submit" class="main-btn" id="loginButton">LOGIN</button>
 
     <p class="switch-text">
       Don't have an account?
@@ -293,7 +300,7 @@ body{
 
   </form>
 
-  <!-- SIGN UP FORM -->
+  <!-- SIGN UP -->
 
   <form id="signupForm" class="form hidden" onsubmit="signup(event)">
 
@@ -302,7 +309,7 @@ body{
 
     <div class="field">
       <label>Full Name</label>
-      <input type="text" id="signupName" placeholder="Enter your full name" required>
+      <input type="text" id="signupName" placeholder="Enter your full name" maxlength="80" required>
     </div>
 
     <div class="field">
@@ -326,7 +333,7 @@ body{
       </div>
     </div>
 
-    <button type="submit" class="main-btn">CREATE ACCOUNT</button>
+    <button type="submit" class="main-btn" id="signupButton">CREATE ACCOUNT</button>
 
     <p class="switch-text">
       Already have an account?
@@ -344,9 +351,15 @@ body{
 
 <script>
 
-// UI muna ito.
-// Ikokonekta sa Google Apps Script authentication backend
-// sa susunod na step.
+// ======================================
+// GOOGLE APPS SCRIPT WEB APP URL
+// ======================================
+
+const API_URL = "https://script.google.com/macros/s/AKfycbwT4nR9AMruk3FHsUPCoJr24xWk4Z_2nR-yjJKn38AvLYNEvxLhxRe3XEIUo2begZoq5w/exec";
+
+// ======================================
+// SWITCH FORMS
+// ======================================
 
 function showLogin(){
   document.getElementById("loginForm").classList.remove("hidden");
@@ -368,6 +381,10 @@ function showSignup(){
   clearMessage();
 }
 
+// ======================================
+// PASSWORD VISIBILITY
+// ======================================
+
 function togglePassword(id,button){
   const input=document.getElementById(id);
 
@@ -379,6 +396,10 @@ function togglePassword(id,button){
     button.textContent="SHOW";
   }
 }
+
+// ======================================
+// MESSAGES
+// ======================================
 
 function showMessage(text,type){
   const box=document.getElementById("message");
@@ -392,13 +413,49 @@ function clearMessage(){
   box.className="message";
 }
 
-function signup(event){
+// ======================================
+// API REQUEST
+// ======================================
+
+async function apiRequest(data){
+  const response=await fetch(API_URL,{
+    method:"POST",
+    redirect:"follow",
+    headers:{
+      "Content-Type":"text/plain;charset=utf-8"
+    },
+    body:JSON.stringify(data)
+  });
+
+  return await response.json();
+}
+
+// ======================================
+// SAVE LOGIN SESSION
+// ======================================
+
+function saveSession(result){
+  const storage=document.getElementById("rememberMe").checked
+    ? localStorage
+    : sessionStorage;
+
+  storage.setItem("iponChallengeToken",result.token);
+  storage.setItem("iponChallengeUser",JSON.stringify(result.user));
+}
+
+// ======================================
+// SIGN UP
+// ======================================
+
+async function signup(event){
   event.preventDefault();
+  clearMessage();
 
   const name=document.getElementById("signupName").value.trim();
   const email=document.getElementById("signupEmail").value.trim();
   const password=document.getElementById("signupPassword").value;
   const confirm=document.getElementById("confirmPassword").value;
+  const button=document.getElementById("signupButton");
 
   if(password.length<8){
     showMessage("Password must contain at least 8 characters.","error");
@@ -410,21 +467,79 @@ function signup(event){
     return;
   }
 
-  showMessage("Sign Up form is ready. Backend connection is our next step.","success");
+  button.disabled=true;
+  button.textContent="CREATING ACCOUNT...";
+
+  try{
+    const result=await apiRequest({
+      action:"signup",
+      name:name,
+      email:email,
+      password:password
+    });
+
+    if(!result.success){
+      showMessage(result.message||"Sign Up failed.","error");
+      return;
+    }
+
+    saveSession(result);
+
+    showMessage("Account created successfully! Redirecting...","success");
+
+    setTimeout(()=>{
+      window.location.href="index.html";
+    },1000);
+
+  }catch(error){
+    showMessage("Connection error. Please check your Apps Script deployment and try again.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent="CREATE ACCOUNT";
+  }
 }
 
-function login(event){
+// ======================================
+// LOGIN
+// ======================================
+
+async function login(event){
   event.preventDefault();
+  clearMessage();
 
   const email=document.getElementById("loginEmail").value.trim();
   const password=document.getElementById("loginPassword").value;
+  const button=document.getElementById("loginButton");
 
-  if(!email||!password){
-    showMessage("Please enter your email and password.","error");
-    return;
+  button.disabled=true;
+  button.textContent="LOGGING IN...";
+
+  try{
+    const result=await apiRequest({
+      action:"login",
+      email:email,
+      password:password
+    });
+
+    if(!result.success){
+      showMessage(result.message||"Login failed.","error");
+      return;
+    }
+
+    saveSession(result);
+
+    showMessage("Login successful! Redirecting...","success");
+
+    setTimeout(()=>{
+      window.location.href="index.html";
+    },1000);
+
+  }catch(error){
+    showMessage("Connection error. Please check your Apps Script deployment and try again.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent="LOGIN";
   }
-
-  showMessage("Login form is ready. Backend connection is our next step.","success");
 }
 
 </script>
