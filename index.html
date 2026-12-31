@@ -106,6 +106,7 @@ footer{padding:30px 7%;text-align:center;background:white;color:var(--muted);fon
 .edit-names-card h3{color:var(--brown-dark);margin-bottom:20px}
 .edit-names-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .edit-names-message{text-align:center;margin-top:15px;color:var(--mint-dark);font-size:13px}
+
 @media(max-width:950px){
 .dashboard-grid{grid-template-columns:repeat(2,1fr)}
 .calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -140,61 +141,15 @@ section{padding:50px 5%}
 </head>
 
 <body>
-  
-<body style="visibility:hidden">
-
-<script>
-(async function(){
-
-  const API_URL = "https://script.google.com/macros/s/AKfycbwT4nR9AMruk3FHsUPCoJr24xWk4Z_2nR-yjJKn38AvLYNEvxLhxRe3XEIUo2begZoq5w/exec";
-
-  const token =
-    localStorage.getItem("iponChallengeToken") ||
-    sessionStorage.getItem("iponChallengeToken");
-
-  if(!token){
-    window.location.replace("login.html");
-    return;
-  }
-
-  try{
-
-    const response = await fetch(
-      API_URL + "?action=checkSession&token=" + encodeURIComponent(token)
-    );
-
-    const result = await response.json();
-
-    if(result.success){
-
-      document.body.style.visibility = "visible";
-
-    }else{
-
-      localStorage.removeItem("iponChallengeToken");
-      localStorage.removeItem("iponChallengeUser");
-      sessionStorage.removeItem("iponChallengeToken");
-      sessionStorage.removeItem("iponChallengeUser");
-
-      window.location.replace("login.html");
-
-    }
-
-  }catch(error){
-
-    alert("Unable to verify your login. Please check your internet connection.");
-    window.location.replace("login.html");
-
-  }
-
-})();
-</script>
-
-<header>
 
 <header>
 <div class="logo">Ipon<span>Challenge</span> 💚</div>
-<nav><a href="#home">Home</a><a href="#features">Features</a><a href="#dashboard">Dashboard</a><a href="#challenge" class="nav-btn">Start Saving</a></nav>
+<nav>
+<a href="#home">Home</a>
+<a href="#features">Features</a>
+<a href="#dashboard">Dashboard</a>
+<a href="#challenge" class="nav-btn">Start Saving</a>
+</nav>
 </header>
 
 <div class="hero" id="home">
@@ -205,7 +160,8 @@ section{padding:50px 5%}
 <a href="#challenge" class="primary-btn">Start My Ipon Challenge →</a>
 </div>
 <div class="hero-card">
-<div class="emoji">🐷💰</div><h2>Your Savings Journey</h2>
+<div class="emoji">🐷💰</div>
+<h2>Your Savings Journey</h2>
 <p>Every little amount brings you closer to your goal.</p>
 <div class="progress-bg"><div class="progress" id="heroProgress"></div></div>
 <p style="margin-top:15px;font-size:13px;">Start your challenge and grow your savings!</p>
@@ -213,7 +169,10 @@ section{padding:50px 5%}
 </div>
 
 <section id="features">
-<div class="section-title"><h2>Make Saving Fun</h2><p>Your money goals, your rules, your journey.</p></div>
+<div class="section-title">
+<h2>Make Saving Fun</h2>
+<p>Your money goals, your rules, your journey.</p>
+</div>
 <div class="features">
 <div class="feature"><div class="feature-icon">📅</div><h3>Savings Calendar</h3><p>Daily, weekly, or monthly savings schedule with a checkbox for every deposit.</p></div>
 <div class="feature"><div class="feature-icon">🎲</div><h3>Random Challenge</h3><p>Discover your next savings amount and enjoy a fun saving experience.</p></div>
@@ -222,7 +181,10 @@ section{padding:50px 5%}
 </section>
 
 <section id="dashboard" class="dashboard-section">
-<div class="section-title"><h2>Your Savings Dashboard</h2><p>Your progress updates automatically when you check off a deposit.</p></div>
+<div class="section-title">
+<h2>Your Savings Dashboard</h2>
+<p>Your progress updates automatically when you check off a deposit.</p>
+</div>
 <div class="dashboard-grid">
 <div class="dashboard-stat"><span>Target Amount</span><strong id="dashTarget">₱0</strong></div>
 <div class="dashboard-stat"><span>Total Saved</span><strong id="dashSaved">₱0</strong></div>
@@ -238,19 +200,82 @@ section{padding:50px 5%}
 </section>
 
 <section id="challenge">
-<div class="section-title"><h2>Create Your Ipon Challenge</h2><p>Choose your savings style and see your yearly goal.</p></div>
+<div class="section-title">
+<h2>Create Your Ipon Challenge</h2>
+<p>Choose your savings style and see your yearly goal.</p>
+</div>
+
 <div class="challenge-card">
 <div class="form-grid">
-<div class="form-group"><label>Challenge Type</label><select id="challengeType"><option value="Solo">Solo Challenge</option><option value="Couple">Couple Challenge</option></select></div>
-<div class="form-group" id="coupleNamesGroup" hidden><label>Partner 1 Name</label><input id="partner1Name" type="text" placeholder="Enter Partner 1 name" maxlength="40"></div>
-<div class="form-group" id="coupleName2Group" hidden><label>Partner 2 Name</label><input id="partner2Name" type="text" placeholder="Enter Partner 2 name" maxlength="40"></div>
-<div class="form-group"><label>Challenge Year</label><select id="challengeYear"></select></div>
-<div class="form-group"><label>Savings Schedule</label><select id="schedule"><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option></select></div>
-<div class="form-group"><label>Savings Method</label><select id="method"><option value="Fixed">Fixed Hulog</option><option value="Random">Random Hulog</option></select></div>
-<div class="form-group"><label>Amount per Hulog</label><select id="amount">
-<option value="50">₱50</option><option value="100">₱100</option><option value="150">₱150</option><option value="200">₱200</option><option value="250">₱250</option><option value="300">₱300</option><option value="350">₱350</option><option value="450">₱450</option><option value="500">₱500</option><option value="550">₱550</option><option value="650">₱650</option><option value="750">₱750</option><option value="850">₱850</option><option value="950">₱950</option><option value="1000">₱1,000</option>
-</select></div>
-<div class="form-group" id="randomOrderGroup" hidden><label>Random Hulog Order</label><select id="randomOrder"><option value="Start1">Start from 1 (₱1, ₱2, ₱3...)</option><option value="Random">Random Order (shuffle ₱1–₱365)</option></select><p style="font-size:12px;color:#97887D;margin-top:8px;">Random Hulog uses values from 1 to 365 for a Daily challenge.</p></div>
+<div class="form-group">
+<label>Challenge Type</label>
+<select id="challengeType">
+<option value="Solo">Solo Challenge</option>
+<option value="Couple">Couple Challenge</option>
+</select>
+</div>
+
+<div class="form-group" id="coupleNamesGroup" hidden>
+<label>Partner 1 Name</label>
+<input id="partner1Name" type="text" placeholder="Enter Partner 1 name" maxlength="40">
+</div>
+
+<div class="form-group" id="coupleName2Group" hidden>
+<label>Partner 2 Name</label>
+<input id="partner2Name" type="text" placeholder="Enter Partner 2 name" maxlength="40">
+</div>
+
+<div class="form-group">
+<label>Challenge Year</label>
+<select id="challengeYear"></select>
+</div>
+
+<div class="form-group">
+<label>Savings Schedule</label>
+<select id="schedule">
+<option value="Daily">Daily</option>
+<option value="Weekly">Weekly</option>
+<option value="Monthly">Monthly</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Savings Method</label>
+<select id="method">
+<option value="Fixed">Fixed Hulog</option>
+<option value="Random">Random Hulog</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Amount per Hulog</label>
+<select id="amount">
+<option value="50">₱50</option>
+<option value="100">₱100</option>
+<option value="150">₱150</option>
+<option value="200">₱200</option>
+<option value="250">₱250</option>
+<option value="300">₱300</option>
+<option value="350">₱350</option>
+<option value="450">₱450</option>
+<option value="500">₱500</option>
+<option value="550">₱550</option>
+<option value="650">₱650</option>
+<option value="750">₱750</option>
+<option value="850">₱850</option>
+<option value="950">₱950</option>
+<option value="1000">₱1,000</option>
+</select>
+</div>
+
+<div class="form-group" id="randomOrderGroup" hidden>
+<label>Random Hulog Order</label>
+<select id="randomOrder">
+<option value="Start1">Start from 1 (₱1, ₱2, ₱3...)</option>
+<option value="Random">Random Order (shuffle ₱1–₱365)</option>
+</select>
+<p style="font-size:12px;color:#97887D;margin-top:8px;">Random Hulog uses values from 1 to 365 for a Daily challenge.</p>
+</div>
 </div>
 
 <div class="summary">
@@ -263,6 +288,7 @@ section{padding:50px 5%}
 <div class="summary-total" id="previewTotal">₱18,250</div>
 <p style="font-size:13px;color:#97887D;">Estimated total savings for one year.</p>
 </div>
+
 <button class="primary-btn full-btn" onclick="createChallenge()">Create My Challenge 💚</button>
 <p id="message" style="text-align:center;margin-top:20px;color:#6EAA8D;"></p>
 </div>
@@ -270,15 +296,19 @@ section{padding:50px 5%}
 <div class="sync-card">
 <h3>💑 Shared Couple Challenge</h3>
 <p>Create a Couple Challenge to get a code. Your partner can enter that code on another phone or laptop to open the same savings calendar.</p>
+
 <div class="form-group">
 <label>Couple Code</label>
 <input type="text" id="coupleCodeInput" placeholder="Hal. 123456" maxlength="6" inputmode="numeric" pattern="[0-9]{6}">
 </div>
+
 <div class="sync-actions">
 <button class="sync-btn" onclick="joinChallenge()">Join Shared Challenge</button>
 <button class="sync-btn alt" onclick="syncNow()">Sync Now</button>
 </div>
+
 <p id="syncStatus">Online sync is not connected yet.</p>
+
 <div id="myCoupleCode" hidden>
 <label>Your Challenge Code</label>
 <div class="code-box" id="myCodeText"></div>
@@ -288,7 +318,10 @@ section{padding:50px 5%}
 </section>
 
 <section id="calendarSection" class="calendar-section" hidden>
-<div class="section-title"><h2>Your Savings Calendar</h2><p>Check a deposit when you have saved it. Uncheck it to reverse the entry.</p></div>
+<div class="section-title">
+<h2>Your Savings Calendar</h2>
+<p>Check a deposit when you have saved it. Uncheck it to reverse the entry.</p>
+</div>
 
 <div class="calendar-toolbar">
 <div>
@@ -320,7 +353,9 @@ section{padding:50px 5%}
 <div id="calendar" class="calendar-grid"></div>
 </section>
 
-<footer><p>💚 Ipon Challenge | Save Beautifully, Dream Freely.</p></footer>
+<footer>
+<p>💚 Ipon Challenge | Save Beautifully, Dream Freely.</p>
+</footer>
 
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbwT4nR9AMruk3FHsUPCoJr24xWk4Z_2nR-yjJKn38AvLYNEvxLhxRe3XEIUo2begZoq5w/exec";
@@ -336,8 +371,8 @@ const partner2Name=document.getElementById("partner2Name");
 const coupleNamesGroup=document.getElementById("coupleNamesGroup");
 const coupleName2Group=document.getElementById("coupleName2Group");
 const coupleStats=document.getElementById("coupleStats");
-const allowedAmounts=[50,100,150,200,250,300,350,450,500,550,650,750,850,950,1000];
 const STORAGE_KEY="iponChallengeSavedState";
+
 let activeChallenge=null;
 let coupleCode=null;
 let isJoinedChallenge=false;
@@ -345,75 +380,164 @@ let isSyncing=false;
 let lastRemoteData="";
 let pollTimer=null;
 
+/* Cache Random Hulog preview so the total stays consistent */
+let previewRandomAmounts=[];
+let previewRandomKey="";
+
 const currentDate=new Date();
 const defaultYear=currentDate.getMonth()>=10?currentDate.getFullYear()+1:currentDate.getFullYear();
+
 for(let y=defaultYear;y<=defaultYear+5;y++){
 const option=document.createElement("option");
-option.value=y;option.textContent=y;challengeYear.appendChild(option);
+option.value=y;
+option.textContent=y;
+challengeYear.appendChild(option);
 }
 challengeYear.value=defaultYear;
 
-function money(value){return "₱"+Number(value||0).toLocaleString("en-PH")}
-function dateKey(year,month,day){return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`}
+function money(value){
+return "₱"+Number(value||0).toLocaleString("en-PH");
+}
+
+function dateKey(year,month,day){
+return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
 function getScheduledDates(year,chosenSchedule){
 const dates=[];
+
 if(chosenSchedule==="Daily"){
-const daysInYear=(new Date(year,1,29).getMonth()===1)?366:365;
-for(let i=0;i<daysInYear;i++){const d=new Date(year,0,1+i);dates.push(dateKey(year,d.getMonth(),d.getDate()))}
-}else if(chosenSchedule==="Weekly"){
-for(let d=new Date(year,0,1);d.getFullYear()===year;d.setDate(d.getDate()+1)){if(d.getDay()===0)dates.push(dateKey(year,d.getMonth(),d.getDate()))}
-}else{
-for(let month=0;month<12;month++)dates.push(dateKey(year,month,1))
+const daysInYear=new Date(year,11,31).getDate()===31?
+(new Date(year,1,29).getMonth()===1?366:365):365;
+
+for(let i=0;i<daysInYear;i++){
+const d=new Date(year,0,1+i);
+dates.push(dateKey(year,d.getMonth(),d.getDate()));
 }
+
+}else if(chosenSchedule==="Weekly"){
+
+for(let d=new Date(year,0,1);d.getFullYear()===year;d.setDate(d.getDate()+1)){
+if(d.getDay()===0)dates.push(dateKey(year,d.getMonth(),d.getDate()));
+}
+
+}else{
+
+for(let month=0;month<12;month++){
+dates.push(dateKey(year,month,1));
+}
+
+}
+
 return dates;
 }
+
+/* Generate a unique Random Hulog sequence */
 function getRandomChallengeAmounts(count,orderMode){
-const values=Array.from({length:365},(_,i)=>i+1);
-if(orderMode==="Random"){for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}}
-const result=values.slice(0,count);
-while(result.length<count){result.push(values[result.length%values.length])}
-return result;
+const values=Array.from({length:count},(_,i)=>i+1);
+
+if(orderMode==="Random"){
+for(let i=values.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[values[i],values[j]]=[values[j],values[i]];
 }
+}
+
+return values;
+}
+
+/* Same random amounts are used by preview and created challenge */
+function getPreviewRandomAmounts(count){
+const key=[
+count,
+challengeYear.value,
+schedule.value,
+randomOrder.value
+].join("-");
+
+if(previewRandomKey!==key){
+previewRandomKey=key;
+previewRandomAmounts=getRandomChallengeAmounts(count,randomOrder.value);
+}
+
+return previewRandomAmounts.slice();
+}
+
 function calculate(){
 randomOrderGroup.hidden=method.value!=="Random";
 coupleNamesGroup.hidden=challengeType.value!=="Couple";
 coupleName2Group.hidden=challengeType.value!=="Couple";
+
 const year=Number(challengeYear.value||defaultYear);
 const dates=getScheduledDates(year,schedule.value);
-const selectedAmounts=method.value==="Random"?getRandomChallengeAmounts(dates.length,randomOrder.value):Array(dates.length).fill(Number(amount.value));
+
+const selectedAmounts=method.value==="Random"
+?getPreviewRandomAmounts(dates.length)
+:Array(dates.length).fill(Number(amount.value));
+
 const total=selectedAmounts.reduce((sum,val)=>sum+val,0);
+
 document.getElementById("previewType").textContent=challengeType.value+" Challenge";
 document.getElementById("previewSchedule").textContent=schedule.value;
 document.getElementById("previewCount").textContent=dates.length;
-document.getElementById("previewAmount").textContent=method.value==="Fixed"?money(Number(amount.value)):"₱1–₱365 challenge";
-document.getElementById("previewMethod").textContent=method.value==="Random"?"365 Challenge · "+(randomOrder.value==="Start1"?"Start from 1":"Random Order"):method.value;
+document.getElementById("previewAmount").textContent=method.value==="Fixed"
+?money(Number(amount.value))
+:"₱1–₱"+dates.length+" challenge";
+
+document.getElementById("previewMethod").textContent=method.value==="Random"
+?"365 Challenge · "+(randomOrder.value==="Start1"?"Start from 1":"Random Order")
+:method.value;
+
 document.getElementById("previewTotal").textContent=money(total);
 }
-[schedule,amount,method,challengeType,challengeYear,randomOrder].forEach(el=>el.addEventListener("change",calculate));
+
+[schedule,amount,method,challengeType,challengeYear,randomOrder].forEach(el=>{
+el.addEventListener("change",calculate);
+});
 
 function createChallenge(){
+
 if(challengeType.value==="Couple"&&(!partner1Name.value.trim()||!partner2Name.value.trim())){
 document.getElementById("message").textContent="Please enter both partner names.";
 return;
 }
+
 const year=Number(challengeYear.value);
 const dates=getScheduledDates(year,schedule.value);
-const challengeAmounts=method.value==="Random"?getRandomChallengeAmounts(dates.length,randomOrder.value):Array(dates.length).fill(Number(amount.value));
-const deposits=dates.map((date,index)=>({date,amount:challengeAmounts[index],partner:challengeType.value==="Couple"?(index%2===0?1:2):0,done:false}));
+
+/* Use the exact amounts displayed in the preview */
+const challengeAmounts=method.value==="Random"
+?getPreviewRandomAmounts(dates.length)
+:Array(dates.length).fill(Number(amount.value));
+
+const deposits=dates.map((date,index)=>({
+date,
+amount:challengeAmounts[index],
+partner:challengeType.value==="Couple"?(index%2===0?1:2):0,
+done:false
+}));
+
 activeChallenge={
-type:challengeType.value,schedule:schedule.value,method:method.value,
+type:challengeType.value,
+schedule:schedule.value,
+method:method.value,
 randomOrder:method.value==="Random"?randomOrder.value:null,
 partner1Name:partner1Name.value.trim()||"Partner 1",
 partner2Name:partner2Name.value.trim()||"Partner 2",
-year,deposits,createdAt:new Date().toISOString()
+year,
+deposits,
+createdAt:new Date().toISOString()
 };
+
 isJoinedChallenge=false;
+
 if(activeChallenge.type==="Couple"){
 coupleCode=generateCode();
 activeChallenge.coupleCode=coupleCode;
 }else{
 coupleCode=null;
 }
+
 saveChallenge();
 showCalendar();
 renderCalendar();
@@ -421,111 +545,197 @@ updateDashboard();
 
 document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
 document.getElementById("editNamesPanel").hidden=true;
+
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} ${activeChallenge.type} Ipon Challenge`;
-document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`:`${activeChallenge.schedule} hulog · ${activeChallenge.method}`;
+
+document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"
+?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`
+:`${activeChallenge.schedule} hulog · ${activeChallenge.method}`;
 
 document.getElementById("message").textContent="Your savings calendar is ready! 💚";
+
 if(coupleCode){
 document.getElementById("myCoupleCode").hidden=false;
 document.getElementById("myCodeText").textContent=coupleCode;
 }else{
 document.getElementById("myCoupleCode").hidden=true;
 }
+
 syncNow();
 document.getElementById("calendarSection").scrollIntoView({behavior:"smooth"});
 startPolling();
 }
-function generateCode(){return Math.floor(100000 + Math.random() * 900000).toString()}
-function showCalendar(){document.getElementById("calendarSection").hidden=false}
+
+function generateCode(){
+return Math.floor(100000+Math.random()*900000).toString();
+}
+
+function showCalendar(){
+document.getElementById("calendarSection").hidden=false;
+}
 
 function renderCalendar(){
-const calendar=document.getElementById("calendar");calendar.innerHTML="";
+const calendar=document.getElementById("calendar");
+calendar.innerHTML="";
+
 if(!activeChallenge)return;
+
 const depositMap=new Map(activeChallenge.deposits.map(item=>[item.date,item]));
 const weekdays=["Su","Mo","Tu","We","Th","Fr","Sa"];
+
 for(let month=0;month<12;month++){
-const monthCard=document.createElement("div");monthCard.className="month-card";
+
+const monthCard=document.createElement("div");
+monthCard.className="month-card";
+
 const monthName=new Date(activeChallenge.year,month,1).toLocaleString("en-US",{month:"long"});
 const daysInMonth=new Date(activeChallenge.year,month+1,0).getDate();
 const firstWeekday=new Date(activeChallenge.year,month,1).getDay();
+
 monthCard.innerHTML=`<h3>${monthName} ${activeChallenge.year}</h3><div class="month-days">${weekdays.map(day=>`<div class="weekday">${day}</div>`).join("")}</div>`;
+
 const daysGrid=monthCard.querySelector(".month-days");
-for(let blank=0;blank<firstWeekday;blank++){const empty=document.createElement("div");empty.className="date-cell empty";daysGrid.appendChild(empty)}
+
+for(let blank=0;blank<firstWeekday;blank++){
+const empty=document.createElement("div");
+empty.className="date-cell empty";
+daysGrid.appendChild(empty);
+}
+
 for(let day=1;day<=daysInMonth;day++){
-const key=dateKey(activeChallenge.year,month,day);const deposit=depositMap.get(key);
-const cell=document.createElement("div");cell.className="date-cell"+(deposit?" deposit-date":"");
+
+const key=dateKey(activeChallenge.year,month,day);
+const deposit=depositMap.get(key);
+
+const cell=document.createElement("div");
+cell.className="date-cell"+(deposit?" deposit-date":"");
+
 if(deposit&&deposit.done)cell.classList.add("done");
-if(!deposit){cell.innerHTML=`<span class="day-number">${day}</span>`}
-else{
-const pName=activeChallenge.type==="Couple"?(deposit.partner===2?activeChallenge.partner2Name:activeChallenge.partner1Name):"";
-if(activeChallenge.type==="Couple")cell.classList.add(deposit.partner===2?"partner-two":"partner-one");
+
+if(!deposit){
+
+cell.innerHTML=`<span class="day-number">${day}</span>`;
+
+}else{
+
+const pName=activeChallenge.type==="Couple"
+?(deposit.partner===2?activeChallenge.partner2Name:activeChallenge.partner1Name)
+:"";
+
+if(activeChallenge.type==="Couple"){
+cell.classList.add(deposit.partner===2?"partner-two":"partner-one");
+}
+
 cell.innerHTML=`<span class="day-number">${day}</span><span class="deposit-value">${money(deposit.amount)}</span>${pName?`<span class="partner-tag">${pName}</span>`:""}<input type="checkbox" ${deposit.done?"checked":""} aria-label="Mark ${key} hulog as saved">${deposit.done?'<span class="saved-label">Saved</span>':''}`;
+
 const checkbox=cell.querySelector("input");
+
 checkbox.addEventListener("change",()=>{
 deposit.done=checkbox.checked;
-saveChallenge();cell.classList.toggle("done",checkbox.checked);
+saveChallenge();
+
+cell.classList.toggle("done",checkbox.checked);
+
 const savedLabel=cell.querySelector(".saved-label");
-if(checkbox.checked&&!savedLabel){const label=document.createElement("span");label.className="saved-label";label.textContent="Saved";cell.appendChild(label)}
-else if(!checkbox.checked&&savedLabel)savedLabel.remove();
-updateDashboard();syncNow();
-});
+
+if(checkbox.checked&&!savedLabel){
+const label=document.createElement("span");
+label.className="saved-label";
+label.textContent="Saved";
+cell.appendChild(label);
+}else if(!checkbox.checked&&savedLabel){
+savedLabel.remove();
 }
+
+updateDashboard();
+syncNow();
+});
+
+}
+
 daysGrid.appendChild(cell);
 }
+
 calendar.appendChild(monthCard);
 }
 }
 
 function updateDashboard(){
 if(!activeChallenge)return;
+
 const target=activeChallenge.deposits.reduce((sum,item)=>sum+Number(item.amount||0),0);
 const saved=activeChallenge.deposits.reduce((sum,item)=>sum+(item.done?Number(item.amount||0):0),0);
-const remaining=Math.max(0,target-saved);const percent=target?Math.round(saved/target*100):0;
+const remaining=Math.max(0,target-saved);
+const percent=target?Math.round(saved/target*100):0;
+
 document.getElementById("dashTarget").textContent=money(target);
 document.getElementById("dashSaved").textContent=money(saved);
 document.getElementById("dashRemaining").textContent=money(remaining);
 document.getElementById("dashPercent").textContent=percent+"%";
 document.getElementById("dashProgress").style.width=percent+"%";
 document.getElementById("heroProgress").style.width=percent+"%";
-document.getElementById("dashStatus").textContent=percent===100?"Congratulations! You completed your savings challenge! 🎉":`${activeChallenge.deposits.filter(item=>item.done).length} of ${activeChallenge.deposits.length} scheduled deposits completed. Keep going!`;
+
+document.getElementById("dashStatus").textContent=percent===100
+?"Congratulations! You completed your savings challenge! 🎉"
+:`${activeChallenge.deposits.filter(item=>item.done).length} of ${activeChallenge.deposits.length} scheduled deposits completed. Keep going!`;
+
 coupleStats.hidden=activeChallenge.type!=="Couple";
+
 if(activeChallenge.type==="Couple"){
+
 const saved1=activeChallenge.deposits.reduce((sum,item)=>sum+(item.done&&item.partner===1?Number(item.amount||0):0),0);
 const saved2=activeChallenge.deposits.reduce((sum,item)=>sum+(item.done&&item.partner===2?Number(item.amount||0):0),0);
+
 document.getElementById("partner1Label").textContent=`${activeChallenge.partner1Name||"Partner 1"} Savings`;
 document.getElementById("partner2Label").textContent=`${activeChallenge.partner2Name||"Partner 2"} Savings`;
+
 document.getElementById("partner1Saved").textContent=money(saved1);
 document.getElementById("partner2Saved").textContent=money(saved2);
 }
 }
 
-function saveChallenge(){if(activeChallenge)localStorage.setItem(STORAGE_KEY,JSON.stringify(activeChallenge))}
+function saveChallenge(){
+if(activeChallenge){
+localStorage.setItem(STORAGE_KEY,JSON.stringify(activeChallenge));
+}
+}
 
 function resetChallenge(){
 if(!activeChallenge)return;
+
 if(!confirm("Uncheck all saved deposits for this challenge?"))return;
+
 activeChallenge.deposits.forEach(item=>item.done=false);
-saveChallenge();renderCalendar();updateDashboard();syncNow();
+
+saveChallenge();
+renderCalendar();
+updateDashboard();
+syncNow();
 }
 
 /* EDIT PARTNER NAMES */
 function openEditNames(){
+
 if(!activeChallenge||activeChallenge.type!=="Couple"){
 alert("Edit Partner Names is only available for Couple Challenge.");
 return;
 }
+
 document.getElementById("editPartner1Name").value=activeChallenge.partner1Name||"";
 document.getElementById("editPartner2Name").value=activeChallenge.partner2Name||"";
 document.getElementById("editNamesMessage").textContent="";
 document.getElementById("editNamesPanel").hidden=false;
+
 document.getElementById("editNamesPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 async function savePartnerNames(){
+
 if(!activeChallenge||activeChallenge.type!=="Couple"){
 alert("No Couple Challenge found.");
 return;
 }
+
 const name1=document.getElementById("editPartner1Name").value.trim();
 const name2=document.getElementById("editPartner2Name").value.trim();
 const message=document.getElementById("editNamesMessage");
@@ -569,44 +779,87 @@ message.textContent="Names updated on this device. Online sync status: "+documen
 }
 
 async function syncNow(){
-if(!activeChallenge){setStatus("Create or join a challenge first.");return}
-if(activeChallenge.type!=="Couple"){setStatus("Solo challenge is saved on this device only.");return}
+
+if(!activeChallenge){
+setStatus("Create or join a challenge first.");
+return;
+}
+
+if(activeChallenge.type!=="Couple"){
+setStatus("Solo challenge is saved on this device only.");
+return;
+}
+
 const code=activeChallenge.coupleCode||coupleCode;
-if(!code){setStatus("Couple Code is missing.");return}
-if(isSyncing){setStatus("Sync in progress...");return}
+
+if(!code){
+setStatus("Couple Code is missing.");
+return;
+}
+
+if(isSyncing){
+setStatus("Sync in progress...");
+return;
+}
+
 isSyncing=true;
+
 try{
+
 setStatus("Saving challenge online...");
+
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"text/plain;charset=utf-8"},
 body:JSON.stringify({code,challenge:activeChallenge})
 });
+
 const result=await response.json();
+
 if(result.success){
 lastRemoteData=JSON.stringify(result.challenge||activeChallenge);
 setStatus("Challenge synced online 💚");
 }else{
 setStatus(result.message||"Unable to sync.");
 }
+
 }catch(error){
+
 setStatus("Sync error. Check Apps Script deployment and internet connection.");
+
+}finally{
+
+isSyncing=false;
+
 }
-finally{isSyncing=false}
 }
 
 async function joinChallenge(){
+
 const code=document.getElementById("coupleCodeInput").value.trim();
-if(!/^\d{6}$/.test(code)){setStatus("Enter the 6-digit Couple Code.");return}
+
+if(!/^\d{6}$/.test(code)){
+setStatus("Enter the 6-digit Couple Code.");
+return;
+}
+
 try{
+
 setStatus("Loading shared challenge...");
+
 const response=await fetch(API_URL+"?code="+encodeURIComponent(code));
 const result=await response.json();
-if(!result.success){setStatus(result.message||"Challenge not found.");return}
+
+if(!result.success){
+setStatus(result.message||"Challenge not found.");
+return;
+}
+
 activeChallenge=result.challenge;
 coupleCode=code;
 activeChallenge.coupleCode=code;
 isJoinedChallenge=true;
+
 saveChallenge();
 showCalendar();
 renderCalendar();
@@ -616,72 +869,123 @@ document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple
 document.getElementById("editNamesPanel").hidden=true;
 
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} Shared Couple Ipon Challenge`;
+
 document.getElementById("calendarSubtitle").textContent=`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared online savings calendar`;
+
 document.getElementById("myCoupleCode").hidden=false;
 document.getElementById("myCodeText").textContent=code;
+
 lastRemoteData=JSON.stringify(activeChallenge);
+
 setStatus("Joined shared challenge successfully 💚");
+
 document.getElementById("calendarSection").scrollIntoView({behavior:"smooth"});
+
 startPolling();
+
 }catch(error){
+
 setStatus("Unable to join. Check Apps Script URL and deployment.");
+
 }
 }
 
 async function pollRemote(){
+
 if(!activeChallenge||activeChallenge.type!=="Couple"||!coupleCode||isSyncing)return;
+
 try{
+
 const response=await fetch(API_URL+"?code="+encodeURIComponent(coupleCode));
 const result=await response.json();
+
 if(!result.success||!result.challenge)return;
+
 const remote=result.challenge;
 const remoteData=JSON.stringify(remote);
 const localData=JSON.stringify(activeChallenge);
+
 if(remoteData!==lastRemoteData&&remoteData!==localData){
+
 activeChallenge=remote;
 activeChallenge.coupleCode=coupleCode;
+
 saveChallenge();
 renderCalendar();
 updateDashboard();
 
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} Shared Couple Ipon Challenge`;
+
 document.getElementById("calendarSubtitle").textContent=`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared online savings calendar`;
 
 document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple";
+
 lastRemoteData=JSON.stringify(activeChallenge);
+
 setStatus("Shared challenge updated 💚");
 }
+
 }catch(error){
+
 setStatus("Offline. Will retry shared sync.");
+
 }
 }
 
 function startPolling(){
+
 if(pollTimer)clearInterval(pollTimer);
+
 pollTimer=setInterval(pollRemote,5000);
 }
 
-function setStatus(message){document.getElementById("syncStatus").textContent=message}
+function setStatus(message){
+document.getElementById("syncStatus").textContent=message;
+}
 
 function copyCode(){
+
 if(!coupleCode)return;
-navigator.clipboard.writeText(coupleCode).then(()=>setStatus("Couple Code copied!")).catch(()=>setStatus("Please copy the code manually."));
+
+navigator.clipboard.writeText(coupleCode)
+.then(()=>setStatus("Couple Code copied!"))
+.catch(()=>setStatus("Please copy the code manually."));
 }
 
 function loadChallenge(){
+
 try{
-const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return;
+
+const saved=localStorage.getItem(STORAGE_KEY);
+
+if(!saved)return;
+
 activeChallenge=JSON.parse(saved);
+
 if(!activeChallenge||!Array.isArray(activeChallenge.deposits))return;
-if(!activeChallenge.year||!activeChallenge.deposits[0]?.date){localStorage.removeItem(STORAGE_KEY);activeChallenge=null;return}
+
+if(!activeChallenge.year||!activeChallenge.deposits[0]?.date){
+localStorage.removeItem(STORAGE_KEY);
+activeChallenge=null;
+return;
+}
+
 coupleCode=activeChallenge.coupleCode||null;
+
 challengeType.value=activeChallenge.type||"Solo";
 partner1Name.value=activeChallenge.partner1Name||"";
 partner2Name.value=activeChallenge.partner2Name||"";
-activeChallenge.deposits.forEach((item,index)=>{if(item.partner===undefined)item.partner=activeChallenge.type==="Couple"?(index%2===0?1:2):0});
+
+activeChallenge.deposits.forEach((item,index)=>{
+if(item.partner===undefined){
+item.partner=activeChallenge.type==="Couple"?(index%2===0?1:2):0;
+}
+});
+
 schedule.value=activeChallenge.schedule||"Daily";
 method.value=activeChallenge.method||"Fixed";
 challengeYear.value=activeChallenge.year;
+
 calculate();
 showCalendar();
 
@@ -689,22 +993,30 @@ document.getElementById("editNamesButton").hidden=activeChallenge.type!=="Couple
 document.getElementById("editNamesPanel").hidden=true;
 
 document.getElementById("calendarTitle").textContent=`${activeChallenge.year} ${activeChallenge.type} Ipon Challenge`;
-document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`:`${activeChallenge.schedule} hulog · ${activeChallenge.method==="Random"?"365 Challenge":"Fixed Hulog"} · January–December ${activeChallenge.year}`;
 
-renderCalendar();updateDashboard();
+document.getElementById("calendarSubtitle").textContent=activeChallenge.type==="Couple"
+?`${activeChallenge.partner1Name} & ${activeChallenge.partner2Name} · Shared Couple Challenge`
+:`${activeChallenge.schedule} hulog · ${activeChallenge.method==="Random"?"365 Challenge":"Fixed Hulog"} · January–December ${activeChallenge.year}`;
+
+renderCalendar();
+updateDashboard();
 
 if(coupleCode){
 document.getElementById("myCoupleCode").hidden=false;
 document.getElementById("myCodeText").textContent=coupleCode;
 startPolling();
 }
+
 }catch(error){
+
 console.error("Unable to load saved challenge:",error);
+
 }
 }
 
 calculate();
 loadChallenge();
 </script>
+
 </body>
 </html>
