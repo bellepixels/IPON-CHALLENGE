@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ipon Challenge | Save Beautifully</title>
+
+<style>
+:root {
+    --mint: #B8E3D0;
+    --mint-light: #E3F4EB;
+    --mint-dark: #6EAA8D;
+    --brown: #8B654E;
+    --brown-dark: #5C4033;
+    --cream: #FFFDF7;
+    --white: #FFFFFF;
+    --text: #55473F;
+    --muted: #97887D;
+    --border: #E8DED4;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: var(--cream);
+    color: var(--text);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--brown-dark);
+}
+
+.logo span {
+    color: var(--mint-dark);
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.nav-btn {
+    background: var(--brown);
+    color: white;
+    padding: 11px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+}
+
+.hero {
+    padding: 75px 7%;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 50px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 25px;
+    background: var(--mint-light);
+    color: var(--brown);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 65px);
+    line-height: 1.15;
+    color: var(--brown-dark);
+    margin-bottom: 20px;
+}
+
+.hero h1 span {
+    color: var(--mint-dark);
+}
+
+.hero p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 500px;
+    margin-bottom: 28px;
+}
+
+.primary-btn {
+    display: inline-block;
+    padding: 15px 28px;
+    background: var(--brown);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hero-card {
+    background: var(--mint-light);
+    padding: 35px;
+    border-radius: 30px;
+    text-align: center;
+    border: 1px solid #D3EBDD;
+}
+
+.hero-card .emoji {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.hero-card h2 {
+    color: var(--brown-dark);
+    margin-bottom: 10px;
+}
+
+.hero-card p {
+    margin: 0 auto 20px;
+}
+
+.progress-bg {
+    background: #D3E4D9;
+    height: 12px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    background: var(--mint-dark);
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+section {
+    padding: 65px 7%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-title h2 {
+    font-size: 34px;
+    color: var(--brown-dark);
+    margin-bottom: 12px;
+}
+
+.section-title p {
+    color: var(--muted);
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.feature {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+}
+
+.feature-icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.feature h3 {
+    color: var(--brown-dark);
+    margin-bottom: 10px;
+}
+
+.feature p {
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+#challenge {
+    background: var(--mint-light);
+}
+
+.challenge-card {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 28px;
+    box-shadow: 0 10px 35px #5C40330A;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    color: var(--brown-dark);
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+}
+
+select:focus {
+    border-color: var(--mint-dark);
+}
+
+.summary {
+    background: var(--mint-light);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.summary h3 {
+    color: var(--brown-dark);
+    margin-bottom: 20px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.summary-row strong {
+    color: var(--brown-dark);
+}
+
+.summary-total {
+    font-size: 30px;
+    color: var(--mint-dark);
+    font-weight: 800;
+    margin-top: 15px;
+}
+
+.full-btn {
+    width: 100%;
+    font-size: 16px;
+}
+
+footer {
+    padding: 30px 7%;
+    text-align: center;
+    background: white;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .nav-btn {
+        padding: 9px 12px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 50px 5%;
+        gap: 35px;
+    }
+
+    section {
+        padding: 50px 5%;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .challenge-card {
+        padding: 25px 20px;
+    }
+
+    .section-title h2 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Ipon<span>Challenge</span> 💚</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#challenge" class="nav-btn">Start Saving</a>
+    </nav>
+</header>
+
+<div class="hero" id="home">
+
+    <div>
+        <div class="tag">💚 Your savings journey starts here</div>
+
+        <h1>Save today.<br>
+        <span>Dream tomorrow.</span></h1>
+
+        <p>
+            Make saving money fun, simple, and meaningful.
+            Start your yearly savings challenge and watch
+            your dreams slowly turn into reality.
+        </p>
+
+        <a href="#challenge" class="primary-btn">
+            Start My Ipon Challenge →
+        </a>
+    </div>
+
+    <div class="hero-card">
+        <div class="emoji">🐷💰</div>
+
+        <h2>Your Savings Journey</h2>
+
+        <p>Every little amount brings you closer to your goal.</p>
+
+        <div class="progress-bg">
+            <div class="progress" id="heroProgress"></div>
+        </div>
+
+        <p style="margin-top:15px;font-size:13px;">
+            Start your challenge and grow your savings!
+        </p>
+    </div>
+
+</div>
+
+<section id="features">
+
+    <div class="section-title">
+        <h2>Make Saving Fun</h2>
+        <p>Your money goals, your rules, your journey.</p>
+    </div>
+
+    <div class="features">
+
+        <div class="feature">
+            <div class="feature-icon">📅</div>
+            <h3>Savings Calendar</h3>
+            <p>Daily, weekly, or monthly savings schedule
+            with a checkbox for every deposit.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🎲</div>
+            <h3>Random Challenge</h3>
+            <p>Discover your next savings amount
+            and enjoy a fun saving experience.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">💑</div>
+            <h3>Couple Challenge</h3>
+            <p>Save together with your partner
+            and work toward your shared dreams.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="challenge">
+
+    <div class="section-title">
+        <h2>Create Your Ipon Challenge</h2>
+        <p>Choose your savings style and see your yearly goal.</p>
+    </div>
+
+    <div class="challenge-card">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Challenge Type</label>
+                <select id="challengeType">
+                    <option value="Solo">Solo Challenge</option>
+                    <option value="Couple">Couple Challenge</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Savings Schedule</label>
+                <select id="schedule">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Savings Method</label>
+                <select id="method">
+                    <option value="Fixed">Fixed Hulog</option>
+                    <option value="Random">Random Hulog</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount per Hulog</label>
+                <select id="amount">
+                    <option value="50">₱50</option>
+                    <option value="100">₱100</option>
+                    <option value="150">₱150</option>
+                    <option value="200">₱200</option>
+                    <option value="250">₱250</option>
+                    <option value="300">₱300</option>
+                    <option value="350">₱350</option>
+                    <option value="450">₱450</option>
+                    <option value="500">₱500</option>
+                    <option value="550">₱550</option>
+                    <option value="650">₱650</option>
+                    <option value="750">₱750</option>
+                    <option value="850">₱850</option>
+                    <option value="950">₱950</option>
+                    <option value="1000">₱1,000</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="summary">
+
+            <h3>💚 Your Yearly Savings Preview</h3>
+
+            <div class="summary-row">
+                <span>Challenge</span>
+                <strong id="previewType">Solo Challenge</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Schedule</span>
+                <strong id="previewSchedule">Daily</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Number of Deposits</span>
+                <strong id="previewCount">365</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Amount per Deposit</span>
+                <strong id="previewAmount">₱50</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Savings Method</span>
+                <strong id="previewMethod">Fixed</strong>
+            </div>
+
+            <div class="summary-total" id="previewTotal">
+                ₱18,250
+            </div>
+
+            <p style="font-size:13px;color:#97887D;">
+                Estimated total savings for one year.
+            </p>
+
+        </div>
+
+        <button class="primary-btn full-btn" onclick="createChallenge()">
+            Create My Challenge 💚
+        </button>
+
+        <p id="message" style="text-align:center;margin-top:20px;color:#6EAA8D;"></p>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>💚 Ipon Challenge | Save Beautifully, Dream Freely.</p>
+</footer>
+
+<script>
+
+const schedule = document.getElementById("schedule");
+const amount = document.getElementById("amount");
+const method = document.getElementById("method");
+const challengeType = document.getElementById("challengeType");
+
+function calculate() {
+
+    let count = 365;
+
+    if (schedule.value === "Weekly") {
+        count = 52;
+    }
+
+    if (schedule.value === "Monthly") {
+        count = 12;
+    }
+
+    let selectedAmount = Number(amount.value);
+    let total = count * selectedAmount;
+
+    document.getElementById("previewType").textContent =
+        challengeType.value + " Challenge";
+
+    document.getElementById("previewSchedule").textContent =
+        schedule.value;
+
+    document.getElementById("previewCount").textContent =
+        count;
+
+    document.getElementById("previewAmount").textContent =
+        "₱" + selectedAmount.toLocaleString("en-PH");
+
+    document.getElementById("previewMethod").textContent =
+        method.value;
+
+    document.getElementById("previewTotal").textContent =
+        "₱" + total.toLocaleString("en-PH");
+
+}
+
+schedule.addEventListener("change", calculate);
+amount.addEventListener("change", calculate);
+method.addEventListener("change", calculate);
+challengeType.addEventListener("change", calculate);
+
+function createChallenge() {
+
+    calculate();
+
+    document.getElementById("message").textContent =
+        "Your challenge preview is ready! 💚";
+
+}
+
+calculate();
+
+</script>
+
+</body>
+</html>
